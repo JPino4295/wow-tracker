@@ -11,6 +11,21 @@ const KIND_LABELS = { raid: 'Raid', rare: 'Rare', boss: 'Boss', secret: 'Secreto
 const PERIOD_LABELS = { daily: 'Diaria', weekly: 'Semanal', once: 'Una vez' };
 const WEEKDAYS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
 
+const SOURCE_COLUMNS = [
+  { key: 'raid-dungeon', label: 'Raid / Mazmorra', kinds: new Set(['raid', 'dungeon']) },
+  { key: 'rare-boss', label: 'Rare / Boss', kinds: new Set(['rare', 'boss']) },
+  { key: 'farming', label: 'Farming', kinds: new Set(['farming']) },
+  { key: 'secret', label: 'Secreto', kinds: new Set(['secret']) },
+];
+const NO_SOURCE_COLUMN = { key: 'no-source', label: 'Sin fuente' };
+
+function sourceColumnKey(item) {
+  for (const column of SOURCE_COLUMNS) {
+    if (item.sources.some((link) => column.kinds.has(link.source_kind))) return column.key;
+  }
+  return NO_SOURCE_COLUMN.key;
+}
+
 const state = { users: [], sources: [], items: [], userId: null, meta: null };
 const $ = (id) => document.getElementById(id);
 
@@ -347,7 +362,26 @@ function renderItems() {
     list.append(el('p', 'empty', 'No hay objetos con estos filtros. Añade uno o limpia los filtros.'));
     return;
   }
-  for (const item of state.items) list.append(cardFor(item));
+
+  const groups = new Map();
+  for (const column of [...SOURCE_COLUMNS, NO_SOURCE_COLUMN]) {
+    groups.set(column.key, { ...column, items: [] });
+  }
+  for (const item of state.items) {
+    groups.get(sourceColumnKey(item)).items.push(item);
+  }
+
+  for (const group of groups.values()) {
+    if (!group.items.length) continue;
+    const column = el('section', 'task-column');
+    const title = el('h3', 'task-column-title');
+    title.append(document.createTextNode(group.label + ' '));
+    title.append(el('span', 'task-column-count', String(group.items.length)));
+    const cards = el('div', 'task-column-cards');
+    for (const item of group.items) cards.append(cardFor(item));
+    column.append(title, cards);
+    list.append(column);
+  }
 }
 
 function openDetail(id) {
