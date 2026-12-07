@@ -132,6 +132,7 @@ button:disabled, input:disabled, textarea:disabled, select:disabled {
 
 .card-open {
   display: flex;
+  flex-wrap: wrap;
   gap: .85rem;
   align-items: flex-start;
   text-align: left;
@@ -144,21 +145,22 @@ button:disabled, input:disabled, textarea:disabled, select:disabled {
 .card-open:hover { background: var(--panel-2); }
 
 .icon-box {
-  width: 48px;
-  height: 48px;
-  flex: 0 0 48px;
+  width: 192px;
+  height: 192px;
+  flex: 0 0 192px;
   border-radius: 8px;
   background: var(--panel-2);
   border: 1px solid var(--border);
   display: grid;
   place-items: center;
-  font-size: 1.5rem;
+  font-size: 5rem;
   overflow: hidden;
 }
 .icon-box img { width: 100%; height: 100%; object-fit: cover; }
 .icon-box.big { width: 72px; height: 72px; flex-basis: 72px; font-size: 2.2rem; }
 
 .card-info { min-width: 0; flex: 1; }
+.card-open .card-info { flex: 1 1 160px; }
 .card-title { font-weight: 700; font-size: .98rem; overflow-wrap: anywhere; }
 .badges { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .35rem; }
 .badge {
