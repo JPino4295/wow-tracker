@@ -73,19 +73,25 @@ function formatDate(value) {
 
 function icon(value, big = false) {
   const box = el('div', `icon-box${big ? ' big' : ''}`);
+  const fallback = () => {
+    const span = el('span', null, '🎲');
+    span.setAttribute('aria-hidden', 'true');
+    return span;
+  };
   if (value && /^https?:\/\//i.test(value)) {
     const image = el('img');
     image.src = value;
     image.alt = '';
+    image.addEventListener('error', () => box.replaceChildren(fallback()));
     box.append(image);
   } else if (value) {
     const image = el('img');
     image.src = `/media/${encodeURIComponent(value)}`;
     image.alt = '';
-    image.addEventListener('error', () => box.replaceChildren(el('span', null, '🎲')));
+    image.addEventListener('error', () => box.replaceChildren(fallback()));
     box.append(image);
   } else {
-    box.append(el('span', null, '🎲'));
+    box.append(fallback());
   }
   return box;
 }
