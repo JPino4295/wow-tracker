@@ -11,19 +11,18 @@ const KIND_LABELS = { raid: 'Raid', rare: 'Rare', boss: 'Boss', secret: 'Secreto
 const PERIOD_LABELS = { daily: 'Diaria', weekly: 'Semanal', once: 'Una vez' };
 const WEEKDAYS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
 
-const SOURCE_COLUMNS = [
-  { key: 'raid-dungeon', label: 'Raid / Mazmorra', kinds: new Set(['raid', 'dungeon']) },
-  { key: 'rare-boss', label: 'Rare / Boss', kinds: new Set(['rare', 'boss']) },
-  { key: 'farming', label: 'Farming', kinds: new Set(['farming']) },
-  { key: 'secret', label: 'Secreto', kinds: new Set(['secret']) },
+const TYPE_COLUMNS = [
+  { key: 'mount', label: TYPE_LABELS.mount },
+  { key: 'transmog', label: TYPE_LABELS.transmog },
+  { key: 'toy', label: TYPE_LABELS.toy },
+  { key: 'pet', label: TYPE_LABELS.pet },
+  { key: 'other', label: TYPE_LABELS.other },
+  { key: 'secret', label: 'Secreto' },
 ];
-const NO_SOURCE_COLUMN = { key: 'no-source', label: 'Sin fuente' };
 
-function sourceColumnKey(item) {
-  for (const column of SOURCE_COLUMNS) {
-    if (item.sources.some((link) => column.kinds.has(link.source_kind))) return column.key;
-  }
-  return NO_SOURCE_COLUMN.key;
+function typeColumnKey(item) {
+  if (item.sources.some((link) => link.source_kind === 'secret')) return 'secret';
+  return item.type;
 }
 
 const state = { users: [], sources: [], items: [], userId: null, meta: null };
@@ -370,11 +369,11 @@ function renderItems() {
   }
 
   const groups = new Map();
-  for (const column of [...SOURCE_COLUMNS, NO_SOURCE_COLUMN]) {
+  for (const column of TYPE_COLUMNS) {
     groups.set(column.key, { ...column, items: [] });
   }
   for (const item of state.items) {
-    groups.get(sourceColumnKey(item)).items.push(item);
+    groups.get(typeColumnKey(item)).items.push(item);
   }
 
   for (const group of groups.values()) {
