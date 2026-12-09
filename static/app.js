@@ -269,7 +269,7 @@ async function loadMeta() {
   const day = WEEKDAYS[state.meta.weekly_weekday] || 'martes';
   const pad = (hour) => String(hour).padStart(2, '0');
   $('reset-info').textContent =
-    `Reset diario ${pad(state.meta.daily_hour_utc)}:00 UTC · semanal ${day} ${pad(state.meta.weekly_hour_utc)}:00 UTC`;
+    `Reset diario ${pad(state.meta.daily_hour_utc)}:00 UTC · semanal ${day} ${pad(state.meta.weekly_hour_utc)}:00 UTC · N'Zoth: ${state.meta.nzoth_place}`;
 }
 
 async function loadSources() {

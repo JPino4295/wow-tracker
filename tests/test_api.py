@@ -64,6 +64,11 @@ def test_health_and_meta_expose_two_users_and_reset_config(client: TestClient) -
     assert meta["weekly_hour_utc"] == 7
 
 
+def test_meta_includes_nzoth_place(client: TestClient) -> None:
+    meta = client.get("/api/meta").json()
+    assert meta["nzoth_place"] in {"Pandaria", "Zulaman"}
+
+
 def test_secret_source_can_be_created_and_listed(client: TestClient) -> None:
     created = client.post(
         "/api/sources",

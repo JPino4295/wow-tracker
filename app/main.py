@@ -16,7 +16,7 @@ from fastapi.staticfiles import StaticFiles
 from . import repository as repo
 from .config import BASE_DIR, ResetConfig, data_dir, db_path, images_dir
 from .db import get_connection, init_db
-from .resets import utc_now
+from .resets import nzoth_place, utc_now
 from .schemas import (
     ItemCreate,
     ItemOut,
@@ -85,11 +85,13 @@ def health() -> dict[str, str]:
 @app.get("/api/meta", response_model=MetaOut)
 def meta(connection: sqlite3.Connection = Depends(get_connection)) -> MetaOut:
     config = ResetConfig.from_env()
+    now = utc_now()
     return MetaOut(
         users=repo.list_users(connection),
         daily_hour_utc=config.daily_hour_utc,
         weekly_weekday=config.weekly_weekday,
         weekly_hour_utc=config.weekly_hour_utc,
+        nzoth_place=nzoth_place(now, config),
     )
 
 
