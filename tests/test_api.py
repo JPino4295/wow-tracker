@@ -1283,3 +1283,34 @@ def test_dungeon_source_create_filter_patch_and_api_parity(
     patched = client.patch(f"/api/sources/{body['id']}", json={"kind": "dungeon"})
     assert patched.status_code == 200, patched.text
     assert patched.json() == {**body, "kind": "dungeon"}
+
+
+def test_index_and_static_assets_require_revalidation(client: TestClient) -> None:
+    for path in ("/", "/static/app.js", "/static/styles.css"):
+        response = client.get(path)
+        assert response.status_code == 200, path
+        assert response.headers.get("cache-control") == "no-cache", path
+
+
+def test_api_and_missing_media_are_not_forced_to_revalidate(client: TestClient) -> None:
+    for path in ("/api/meta", "/media/missing.png"):
+        response = client.get(path)
+        assert "cache-control" not in response.headers, path
+
+
+def test_unchanged_static_asset_returns_304_with_cache_control(client: TestClient) -> None:
+    first = client.get("/static/app.js")
+    etag = first.headers["etag"]
+
+    revalidated = client.get("/static/app.js", headers={"If-None-Match": etag})
+
+    assert revalidated.status_code == 304
+    assert revalidated.headers.get("cache-control") == "no-cache"
+
+
+def test_index_html_has_no_manual_asset_version(client: TestClient) -> None:
+    html = client.get("/").text
+
+    assert "/static/app.js" in html
+    assert "/static/styles.css" in html
+    assert "?v=" not in html
