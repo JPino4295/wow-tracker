@@ -7,7 +7,7 @@ from datetime import UTC, datetime, timedelta, timezone
 import pytest
 
 from app.config import ResetConfig
-from app.resets import as_utc, is_done, next_reset, parse_timestamp, period_start
+from app.resets import as_utc, is_done, next_reset, nzoth_place, parse_timestamp, period_start
 
 DEFAULT = ResetConfig(daily_hour_utc=7, weekly_weekday=2, weekly_hour_utc=7)
 
@@ -127,3 +127,15 @@ def test_parse_timestamp_accepts_both_z_and_offset() -> None:
 def test_unknown_periodicity_is_rejected() -> None:
     with pytest.raises(ValueError, match="Unknown periodicity"):
         period_start(datetime(2026, 11, 17, tzinfo=UTC), "hourly", DEFAULT)
+
+
+def test_nzoth_place_returns_pandaria_on_anchor_week_and_alternates() -> None:
+    # Before anchor => Pandaria (clamped)
+    assert nzoth_place(datetime(2026, 12, 2, 7, 0, 0, tzinfo=UTC), DEFAULT) == "Pandaria"
+    # Anchor: weekly period starting Wed 2026-12-09 07:00:00Z => Pandaria
+    assert nzoth_place(datetime(2026, 12, 9, 7, 0, 0, tzinfo=UTC), DEFAULT) == "Pandaria"
+    assert nzoth_place(datetime(2026, 12, 10, 12, 0, 0, tzinfo=UTC), DEFAULT) == "Pandaria"
+    # Next weekly period => Zulaman
+    assert nzoth_place(datetime(2026, 12, 16, 7, 0, 0, tzinfo=UTC), DEFAULT) == "Zulaman"
+    # Following => Pandaria
+    assert nzoth_place(datetime(2026, 12, 23, 7, 0, 0, tzinfo=UTC), DEFAULT) == "Pandaria"

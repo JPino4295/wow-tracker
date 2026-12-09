@@ -186,3 +186,4 @@ class MetaOut(BaseModel):
     daily_hour_utc: int
     weekly_weekday: int
     weekly_hour_utc: int
+    nzoth_place: str

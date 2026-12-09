@@ -6,6 +6,10 @@ from datetime import UTC, datetime, timedelta
 
 from .config import ResetConfig
 
+# Anchor: weekly period starting Wed 2026-12-09 07:00:00Z is Pandaria.
+NZOTH_ANCHOR_UTC = datetime(2026, 12, 9, 7, 0, 0, tzinfo=UTC)
+NZOTH_PLACES = ("Pandaria", "Zulaman")
+
 
 def as_utc(value: datetime) -> datetime:
     """Treat naive datetimes as UTC and convert aware ones to UTC."""
@@ -64,6 +68,20 @@ def next_reset(
     """Return the next instant at which this periodicity resets (UTC)."""
     start = period_start(now, periodicity, config)
     return start + timedelta(days=7 if periodicity == "weekly" else 1)
+
+
+def nzoth_place(now: datetime, config: ResetConfig | None = None) -> str:
+    """Return the current N'Zoth location for the weekly period containing now."""
+    cfg = config or ResetConfig.from_env()
+    current_start = period_start(now, "weekly", cfg)
+    # Anchor is aligned to default schedule; compute weeks from anchor period start.
+    anchor_start = period_start(NZOTH_ANCHOR_UTC, "weekly", cfg)
+    if current_start < anchor_start:
+        # Before anchor: treat as anchor week (Pandaria) per epic anchor definition.
+        return NZOTH_PLACES[0]
+    delta_days = (current_start - anchor_start).days
+    weeks = delta_days // 7
+    return NZOTH_PLACES[weeks % 2]
 
 
 def is_done(
