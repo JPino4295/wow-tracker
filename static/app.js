@@ -378,6 +378,8 @@ function renderItems() {
 
   for (const group of groups.values()) {
     if (!group.items.length) continue;
+    // Pending first, done last; the sort is stable, so the list order inside each group stays.
+    group.items.sort((a, b) => Number(progressOf(a).done) - Number(progressOf(b).done));
     const column = el('section', 'task-column');
     const title = el('h3', 'task-column-title');
     title.append(document.createTextNode(group.label + ' '));
