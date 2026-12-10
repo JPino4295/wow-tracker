@@ -64,9 +64,16 @@ def test_health_and_meta_expose_two_users_and_reset_config(client: TestClient) -
     assert meta["weekly_hour_utc"] == 7
 
 
-def test_meta_includes_nzoth_place(client: TestClient) -> None:
-    meta = client.get("/api/meta").json()
-    assert meta["nzoth_place"] in {"Pandaria", "Zulaman"}
+def test_meta_reports_nzoth_place_for_the_pinned_week(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    anchor_week = datetime(2026, 12, 9, 7, 0, tzinfo=UTC)
+    monkeypatch.setattr("app.main.utc_now", lambda: anchor_week)
+    assert client.get("/api/meta").json()["nzoth_place"] == "Pandaria"
+
+    uldum_week = datetime(2026, 12, 16, 7, 0, tzinfo=UTC)
+    monkeypatch.setattr("app.main.utc_now", lambda: uldum_week)
+    assert client.get("/api/meta").json()["nzoth_place"] == "Uldum"
 
 
 def test_secret_source_can_be_created_and_listed(client: TestClient) -> None:

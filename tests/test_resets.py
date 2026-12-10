@@ -129,13 +129,13 @@ def test_unknown_periodicity_is_rejected() -> None:
         period_start(datetime(2026, 11, 17, tzinfo=UTC), "hourly", DEFAULT)
 
 
-def test_nzoth_place_returns_pandaria_on_anchor_week_and_alternates() -> None:
+def test_nzoth_place_alternates_pandaria_and_uldum() -> None:
     # Before anchor => Pandaria (clamped)
     assert nzoth_place(datetime(2026, 12, 2, 7, 0, 0, tzinfo=UTC), DEFAULT) == "Pandaria"
     # Anchor: weekly period starting Wed 2026-12-09 07:00:00Z => Pandaria
     assert nzoth_place(datetime(2026, 12, 9, 7, 0, 0, tzinfo=UTC), DEFAULT) == "Pandaria"
     assert nzoth_place(datetime(2026, 12, 10, 12, 0, 0, tzinfo=UTC), DEFAULT) == "Pandaria"
-    # Next weekly period => Zulaman
-    assert nzoth_place(datetime(2026, 12, 16, 7, 0, 0, tzinfo=UTC), DEFAULT) == "Zulaman"
+    # Next weekly period => Uldum
+    assert nzoth_place(datetime(2026, 12, 16, 7, 0, 0, tzinfo=UTC), DEFAULT) == "Uldum"
     # Following => Pandaria
     assert nzoth_place(datetime(2026, 12, 23, 7, 0, 0, tzinfo=UTC), DEFAULT) == "Pandaria"

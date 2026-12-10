@@ -8,7 +8,7 @@ from .config import ResetConfig
 
 # Anchor: weekly period starting Wed 2026-12-09 07:00:00Z is Pandaria.
 NZOTH_ANCHOR_UTC = datetime(2026, 12, 9, 7, 0, 0, tzinfo=UTC)
-NZOTH_PLACES = ("Pandaria", "Zulaman")
+NZOTH_PLACES = ("Pandaria", "Uldum")
 
 
 def as_utc(value: datetime) -> datetime:
