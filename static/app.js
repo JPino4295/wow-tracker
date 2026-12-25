@@ -391,6 +391,18 @@ function renderItems() {
   }
 }
 
+async function deleteItem(item) {
+  if (!window.confirm(`¿Borrar el objeto «${item.name}»? No se puede deshacer.`)) return;
+  try {
+    await api(`/api/items/${item.id}`, { method: 'DELETE' });
+    await loadItems();
+    $('detail-dialog').close();
+    $('items-title').focus();
+  } catch (error) {
+    window.alert(error.message);
+  }
+}
+
 function openDetail(id) {
   const item = state.items.find((entry) => entry.id === id);
   if (!item) return;
@@ -418,7 +430,11 @@ function openDetail(id) {
     const editButton = el('button', 'ghost', '✎ Editar');
     editButton.type = 'button';
     editButton.addEventListener('click', () => openEdit(item));
-    editBar.append(editButton);
+    const deleteButton = el('button', 'ghost small danger', '🗑 Borrar');
+    deleteButton.type = 'button';
+    deleteButton.id = `detail-delete-${item.id}`;
+    deleteButton.addEventListener('click', () => deleteItem(item));
+    editBar.append(editButton, deleteButton);
     body.append(editBar);
   }
 

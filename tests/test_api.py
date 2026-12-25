@@ -806,10 +806,32 @@ def test_foreign_item_cannot_be_marked_but_shared_and_owned_can(
     ).status_code == 200
 
 
-def test_delete_item_removes_it(client: TestClient) -> None:
-    item_id = client.post("/api/items", json=mount_payload()).json()["id"]
+def test_delete_item_removes_it(client: TestClient, source_id: int) -> None:
+    user_id = client.get("/api/meta").json()["users"][0]["id"]
+    created = client.post(
+        "/api/items",
+        json={**mount_payload(), "sources": [{"source_id": source_id, "drop_rate": 10}]},
+    )
+    assert created.status_code == 201, created.text
+    item_id = created.json()["id"]
+    marked = client.put(
+        f"/api/items/{item_id}/progress?user_id={user_id}", json={"done": True}
+    )
+    assert marked.status_code == 200, marked.text
+
     assert client.delete(f"/api/items/{item_id}").status_code == 204
     assert client.get(f"/api/items/{item_id}").status_code == 404
+    with connect() as connection:
+        links = connection.execute(
+            "SELECT COUNT(*) FROM item_sources WHERE item_id = ?", (item_id,)
+        ).fetchone()[0]
+        progress = connection.execute(
+            "SELECT COUNT(*) FROM progress WHERE item_id = ?", (item_id,)
+        ).fetchone()[0]
+        source = connection.execute(
+            "SELECT COUNT(*) FROM sources WHERE id = ?", (source_id,)
+        ).fetchone()[0]
+    assert (links, progress, source) == (0, 0, 1)
 
 
 def test_progress_resets_on_read_after_the_configured_weekly_reset(
